@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriMD — Daily Nutrition Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1a6b3c;
+    --green-light: #d4edda;
+    --green-mid: #2d9e5f;
+    --green-pale: #f0faf4;
+    --teal: #0d7377;
+    --teal-light: #c8f0ee;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --blue: #1e5fa8;
+    --blue-light: #dbeafe;
+    --coral: #c0392b;
+    --coral-light: #fde8e8;
+    --purple: #6b3fa0;
+    --purple-light: #ede9fe;
+    --dark: #1a1f2e;
+    --dark2: #2d3348;
+    --mid: #4a5568;
+    --muted: #718096;
+    --border: #e2e8f0;
+    --surface: #f7f9fc;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0f2027 0%, #1a3a2a 40%, #0d5c30 100%);
+    position: relative;
+    overflow: hidden;
+    padding: 60px 24px 80px;
+    text-align: center;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+  }
+  .hero-badge::before { content: '✚'; color: #4ade80; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: #4ade80; }
+  .hero p {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin: 0 auto 10px;
+    line-height: 1.7;
+  }
+  .dr-signature {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50px;
+    padding: 8px 20px 8px 8px;
+    margin-top: 20px;
+  }
+  .dr-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #fff;
+    font-family: 'Playfair Display', serif;
+  }
+  .dr-info { text-align: left; }
+  .dr-info strong { display: block; font-size: 13px; color: #fff; font-weight: 500; }
+  .dr-info span { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* FORM SECTION */
+  .form-section {
+    max-width: 760px;
+    margin: -40px auto 40px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 10;
+  }
+  .form-card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 40px;
+    border: 1px solid var(--border);
+  }
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .form-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media(max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mid);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background: var(--surface);
+    transition: all 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23718096' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--green-mid);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(45,158,95,0.1);
+  }
+  .btn-analyze {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 0.3px;
+  }
+  .btn-analyze:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,107,60,0.3); }
+  .btn-analyze:active { transform: translateY(0); }
+  .btn-analyze .btn-icon { font-size: 20px; }
+
+  /* LOADING */
+  .loading-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10,20,15,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-text {
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+  }
+  .loading-sub { color: rgba(255,255,255,0.5); font-size: 14px; }
+  .spinner {
+    width: 52px; height: 52px;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-top-color: #4ade80;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESULTS */
+  .results-section {
+    max-width: 760px;
+    margin: 0 auto 60px;
+    padding: 0 16px;
+    display: none;
+  }
+  .results-section.show { display: block; }
+
+  /* DOCTOR CARD */
+  .doctor-advice {
+    background: linear-gradient(135deg, #0f2027 0%, #1a3a2a 100%);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doctor-advice::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 20px;
+    font-size: 160px;
+    font-family: 'Playfair Display', serif;
+    color: rgba(74,222,128,0.1);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .doctor-advice-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .doctor-avatar-lg {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: #fff;
+    font-family: 'Playfair Display', serif;
+    flex-shrink: 0;
+  }
+  .doctor-advice h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #fff; font-weight: 600; }
+  .doctor-advice .credentials { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .doctor-advice-text {
+    font-size: 15px;
+    color: rgba(255,255,255,0.82);
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+  }
+  .doctor-advice-text p { margin-bottom: 10px; }
+  .doctor-advice-text p:last-child { margin-bottom: 0; }
+
+  /* SECTION TITLES */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 20px;
+  }
+
+  /* NUTRIENT CARDS */
+  .nutrient-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media(max-width: 480px) { .nutrient-grid { grid-template-columns: 1fr; } }
+  .nutrient-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .nutrient-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .nutrient-card:nth-child(1) { animation-delay: 0.05s; }
+  .nutrient-card:nth-child(2) { animation-delay: 0.1s; }
+  .nutrient-card:nth-child(3) { animation-delay: 0.15s; }
+  .nutrient-card:nth-child(4) { animation-delay: 0.2s; }
+
+  .nutrient-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .icon-water { background: var(--blue-light); }
+  .icon-fruit { background: var(--coral-light); }
+  .icon-protein { background: var(--amber-light); }
+  .icon-fiber { background: var(--green-light); }
+  .icon-carbs { background: var(--purple-light); }
+  .nutrient-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .nutrient-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .nutrient-unit { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+  .nutrient-sub { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .color-water { color: var(--blue); }
+  .color-fruit { color: var(--coral); }
+  .color-protein { color: var(--amber); }
+  .color-fiber { color: var(--green); }
+  .color-carbs { color: var(--purple); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 12px; }
+  .progress-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* MEALS SECTION */
+  .meals-card {
+    background: var(--white);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+  .meals-header {
+    background: linear-gradient(135deg, var(--green-pale), #e8f8ef);
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .meal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .meal-row:last-child { border-bottom: none; }
+  .meal-row:hover { background: var(--green-pale); }
+  .meal-time-badge {
+    min-width: 80px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-light);
+    border-radius: 100px;
+    padding: 4px 10px;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+  .meal-emoji { font-size: 24px; flex-shrink: 0; }
+  .meal-content { flex: 1; }
+  .meal-name { font-weight: 600; font-size: 15px; color: var(--dark); margin-bottom: 3px; }
+  .meal-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .meal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .meal-tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+  .tag-w { background: var(--blue-light); color: var(--blue); }
+  .tag-p { background: var(--amber-light); color: var(--amber); }
+  .tag-f { background: var(--green-light); color: var(--green); }
+  .tag-c { background: var(--purple-light); color: var(--purple); }
+  .tag-fr { background: var(--coral-light); color: var(--coral); }
+
+  /* FRUIT SECTION */
+  .fruits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.4s ease both;
+  }
+  .fruit-card {
+    background: var(--white);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .fruit-card:hover { transform: scale(1.04); }
+  .fruit-emoji { font-size: 32px; display: block; margin-bottom: 8px; }
+  .fruit-name { font-size: 13px; font-weight: 600; color: var(--dark); }
+  .fruit-detail { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* WARNINGS */
+  .warning-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    animation: fadeUp 0.5s 0.5s ease both;
+  }
+  .warning-icon { font-size: 20px; flex-shrink: 0; }
+  .warning-title { font-weight: 600; font-size: 14px; color: #92400e; margin-bottom: 3px; }
+  .warning-text { font-size: 13px; color: #78350f; line-height: 1.6; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 20px 40px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--mid); }
+
+  /* FOOTER STATS */
+  .summary-stats {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.25s ease both;
+  }
+  @media(max-width: 480px) { .summary-stats { grid-template-columns: 1fr; } }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--dark); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat-item:not(:last-child) {
+    border-right: 1px solid var(--border);
+  }
+  @media(max-width: 480px) {
+    .stat-item:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  }
+
+  /* HYDRATION TRACKER */
+  .hydration-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .water-glass {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .water-glass.filled { background: var(--blue-light); border-color: #93c5fd; }
+
+  /* HEADER NAV */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: rgba(10,20,15,0.95);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.1rem;
+  }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo span { color: #4ade80; }
+  .nav-pill {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: 'DM Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="logo"><div class="logo-icon">✚</div> Nutri<span>MD</span></div>
+  <div class="nav-pill">AI Nutrition Engine v2.0</div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">Evidence-Based Nutrition Guidance</div>
+  <h1>Your Daily Nutrition,<br><span>Prescribed by AI</span></h1>
+  <p>Personalized water, protein, fiber, carbs & fruit recommendations — calculated like a doctor would.</p>
+  <div class="dr-signature">
+    <div class="dr-avatar">R</div>
+    <div class="dr-info">
+      <strong>Dr. Riya Mehta, MD</strong>
+      <span>Clinical Nutritionist · MBBS, DNB Medicine</span>
+    </div>
+  </div>
+</section>
+
+<div class="form-section">
+  <div class="form-card">
+    <div class="form-title">Tell me about yourself</div>
+    <div class="form-subtitle">I'll craft your personalized daily nutrition prescription in seconds.</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Age (years)</label>
+        <input type="number" id="age" placeholder="e.g. 28" min="5" max="100">
+      </div>
+      <div class="field">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" placeholder="e.g. 70" min="20" max="300">
+      </div>
+      <div class="field">
+        <label>Biological Gender</label>
+        <select id="gender">
+          <option value="">Select...</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Height (cm)</label>
+        <input type="number" id="height" placeholder="e.g. 170" min="100" max="250">
+      </div>
+      <div class="field">
+        <label>Activity Level</label>
+        <select id="activity">
+          <option value="sedentary">Sedentary (desk job)</option>
+          <option value="light">Lightly active</option>
+          <option value="moderate" selected>Moderately active</option>
+          <option value="active">Very active</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Health Goal</label>
+        <select id="goal">
+          <option value="maintain">Maintain weight</option>
+          <option value="lose">Lose weight</option>
+          <option value="gain">Build muscle</option>
+          <option value="energy">Boost energy</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-analyze" onclick="analyze()">
+      <span class="btn-icon">🔬</span>
+      Generate My Nutrition Plan
+    </button>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Analyzing your profile...</div>
+  <div class="loading-sub">Dr. Riya is reviewing your data</div>
+</div>
+
+<div class="results-section" id="results">
+  <!-- Doctor advice injected here -->
+  <div id="doctorAdvice"></div>
+
+  <div style="margin-bottom:8px"><div class="section-label">Daily Targets</div></div>
+  <div class="section-title">Your Personalized Nutrition Numbers</div>
+  <div class="nutrient-grid" id="nutrientCards"></div>
+
+  <div class="summary-stats" id="summaryStats"></div>
+
+  <div style="margin-bottom:8px"><div class="section-label">Today's Meal Plan</div></div>
+  <div class="section-title">Doctor-Recommended Meals</div>
+  <div class="meals-card" id="mealsCard">
+    <div class="meals-header">
+      <div class="section-label">Sample Day</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--dark);">Balanced Daily Meal Schedule</div>
+    </div>
+    <div id="mealRows"></div>
+  </div>
+
+  <div style="margin-bottom:8px"><div class="section-label">Recommended Fruits</div></div>
+  <div class="section-title">Best Fruits For You Today</div>
+  <div class="fruits-grid" id="fruitsGrid"></div>
+
+  <div id="warnings"></div>
+
+  <div class="disclaimer">
+    <strong>Medical Disclaimer:</strong> This nutrition plan is generated by AI using evidence-based clinical guidelines and is intended for informational purposes only. Always consult a qualified healthcare professional or registered dietitian before making significant changes to your diet, especially if you have pre-existing medical conditions.
+  </div>
+</div>
+
+<script>
+async function analyze() {
+  const age = parseInt(document.getElementById('age').value);
+  const weight = parseFloat(document.getElementById('weight').value);
+  const gender = document.getElementById('gender').value;
+  const height = parseFloat(document.getElementById('height').value);
+  const activity = document.getElementById('activity').value;
+  const goal = document.getElementById('goal').value;
+
+  if (!age || !weight || !gender || !height) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('results').classList.remove('show');
+
+  const prompt = `You are Dr. Riya Mehta, MD — a senior clinical nutritionist. A patient has come to you for a personalized daily nutrition prescription.
+
+Patient Details:
+- Age: ${age} years
+- Weight: ${weight} kg
+- Height: ${height} cm
+- Gender: ${gender}
+- Activity Level: ${activity}
+- Health Goal: ${goal}
+
+Please provide a comprehensive JSON response (no markdown, pure JSON only) with this exact structure:
+{
+  "bmi": number,
+  "bmi_category": "Underweight|Normal|Overweight|Obese",
+  "doctor_message": "2-3 paragraph warm, empathetic doctor's message addressing the patient by 'Dear Patient', giving clinical context for their numbers, mentioning their BMI and goal, and motivating them. Speak as a real doctor would.",
+  "water_liters": number,
+  "water_rationale": "short clinical rationale",
+  "protein_grams": number,
+  "protein_rationale": "short clinical rationale",
+  "fiber_grams": number,
+  "fiber_rationale": "short clinical rationale",
+  "carbs_grams": number,
+  "carbs_rationale": "short clinical rationale",
+  "fruit_servings": number,
+  "fruit_rationale": "short clinical rationale",
+  "calories_target": number,
+  "meals": [
+    {
+      "time": "7:30 AM",
+      "emoji": "🌅",
+      "name": "Meal name",
+      "description": "What to eat and why",
+      "tags": ["protein", "fiber"] 
+    }
+  ],
+  "fruits": [
+    {"emoji":"🍎","name":"Apple","detail":"High fiber, low GI"},
+    {"emoji":"🍌","name":"Banana","detail":"Potassium, energy"},
+    {"emoji":"🍊","name":"Orange","detail":"Vitamin C boost"},
+    {"emoji":"🫐","name":"Blueberries","detail":"Antioxidants"},
+    {"emoji":"🍉","name":"Watermelon","detail":"Hydration, lycopene"},
+    {"emoji":"🥝","name":"Kiwi","detail":"Vitamin C, digestion"}
+  ],
+  "warnings": [
+    "Any important dietary caution relevant to their profile"
+  ]
+}
+
+Make meals array have 5 entries (breakfast, mid-morning, lunch, evening snack, dinner).
+Customize fruits and warnings for this specific patient profile.
+Use clinical accuracy: water = 35ml/kg base adjusted for activity; protein per AMDR; fiber per AHA; carbs adjusted for goal.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1800,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(i => i.text || "").join("");
+    const clean = text.replace(/```json|```/g, "").trim();
+    const result = JSON.parse(clean);
+    renderResults(result, weight, age, gender, activity, goal);
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong. Please try again.");
+  } finally {
+    document.getElementById('loading').classList.remove('show');
+  }
+}
+
+function renderResults(r, weight, age, gender, activity, goal) {
+  document.getElementById('results').classList.add('show');
+  window.scrollTo({ top: document.getElementById('results').offsetTop - 80, behavior: 'smooth' });
+
+  // Doctor advice
+  const paragraphs = r.doctor_message.split('\n').filter(p => p.trim());
+  document.getElementById('doctorAdvice').innerHTML = `
+    <div class="doctor-advice" style="margin-bottom:28px;animation:fadeUp 0.5s ease both">
+      <div class="doctor-advice-header">
+        <div class="doctor-avatar-lg">R</div>
+        <div>
+          <h3>Dr. Riya Mehta, MD</h3>
+          <div class="credentials">Clinical Nutritionist · MBBS, DNB Medicine · 12 years experience</div>
+        </div>
+      </div>
+      <div class="doctor-advice-text">
+        ${paragraphs.map(p => `<p>${p}</p>`).join('')}
+      </div>
+    </div>
+  `;
+
+  // Nutrient cards
+  const cards = [
+    {
+      icon: '💧', iconClass: 'icon-water', colorClass: 'color-water',
+      label: 'Daily Water', value: r.water_liters.toFixed(1), unit: 'litres',
+      sub: r.water_rationale, fillColor: '#3b82f6', pct: Math.min(100, (r.water_liters / 4) * 100)
+    },
+    {
+      icon: '🥩', iconClass: 'icon-protein', colorClass: 'color-protein',
+      label: 'Protein', value: Math.round(r.protein_grams), unit: 'g/day',
+      sub: r.protein_rationale, fillColor: '#f59e0b', pct: Math.min(100, (r.protein_grams / 180) * 100)
+    },
+    {
+      icon: '🌾', iconClass: 'icon-fiber', colorClass: 'color-fiber',
+      label: 'Dietary Fiber', value: Math.round(r.fiber_grams), unit: 'g/day',
+      sub: r.fiber_rationale, fillColor: '#22c55e', pct: Math.min(100, (r.fiber_grams / 50) * 100)
+    },
+    {
+      icon: '🍞', iconClass: 'icon-carbs', colorClass: 'color-carbs',
+      label: 'Carbohydrates', value: Math.round(r.carbs_grams), unit: 'g/day',
+      sub: r.carbs_rationale, fillColor: '#8b5cf6', pct: Math.min(100, (r.carbs_grams / 400) * 100)
+    },
+    {
+      icon: '🍎', iconClass: 'icon-fruit', colorClass: 'color-fruit',
+      label: 'Fruit Servings', value: r.fruit_servings, unit: 'servings',
+      sub: r.fruit_rationale, fillColor: '#ef4444', pct: Math.min(100, (r.fruit_servings / 5) * 100)
+    }
+  ];
+
+  // Use 2-col but show all 5 - last card full width if odd
+  const nutrientHTML = cards.map((c, i) => `
+    <div class="nutrient-card" style="animation-delay:${0.05 * i}s${i === 4 ? ';grid-column:span 2' : ''}">
+      <div class="nutrient-icon ${c.iconClass}" style="${i===4 ? '' : ''}">${c.icon}</div>
+      <div class="nutrient-label">${c.label}</div>
+      <div class="nutrient-value ${c.colorClass}">${c.value}<span class="nutrient-unit"> ${c.unit}</span></div>
+      <div class="nutrient-sub">${c.sub}</div>
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:0%;background:${c.fillColor}" data-pct="${c.pct}"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('nutrientCards').innerHTML = nutrientHTML;
+
+  // Animate progress bars
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 100);
+
+  // Summary stats
+  const bmiColor = r.bmi < 18.5 ? '#3b82f6' : r.bmi < 25 ? '#22c55e' : r.bmi < 30 ? '#f59e0b' : '#ef4444';
+  document.getElementById('summaryStats').innerHTML = `
+    <div class="stat-item">
+      <div class="stat-num" style="color:${bmiColor}">${r.bmi.toFixed(1)}</div>
+      <div class="stat-lbl">BMI · ${r.bmi_category}</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">${Math.round(r.calories_target)}</div>
+      <div class="stat-lbl">Daily Calories (kcal)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" style="color:var(--green-mid)">${Math.round(r.water_liters * 8)}</div>
+      <div class="stat-lbl">Glasses of Water</div>
+    </div>
+  `;
+
+  // Meals
+  const tagMap = { water: 'tag-w', protein: 'tag-p', fiber: 'tag-f', carbs: 'tag-c', fruit: 'tag-fr' };
+  const mealHTML = (r.meals || []).map(m => `
+    <div class="meal-row">
+      <div class="meal-time-badge">${m.time}</div>
+      <div class="meal-emoji">${m.emoji}</div>
+      <div class="meal-content">
+        <div class="meal-name">${m.name}</div>
+        <div class="meal-desc">${m.description}</div>
+        <div class="meal-tags">
+          ${(m.tags || []).map(t => `<span class="meal-tag ${tagMap[t] || 'tag-f'}">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('mealRows').innerHTML = mealHTML;
+
+  // Fruits
+  const fruitsHTML = (r.fruits || []).map(f => `
+    <div class="fruit-card">
+      <span class="fruit-emoji">${f.emoji}</span>
+      <div class="fruit-name">${f.name}</div>
+      <div class="fruit-detail">${f.detail}</div>
+    </div>
+  `).join('');
+  document.getElementById('fruitsGrid').innerHTML = fruitsHTML;
+
+  // Warnings
+  const warnHTML = (r.warnings || []).map(w => `
+    <div class="warning-box">
+      <div class="warning-icon">⚠️</div>
+      <div>
+        <div class="warning-title">Clinical Advisory</div>
+        <div class="warning-text">${w}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('warnings').innerHTML = warnHTML;
+}
+</script>
+</body>
+</html>
